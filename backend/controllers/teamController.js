@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const Invite = require("../models/Invite");
 const User = require("../models/User");
 const { isStrongPassword } = require("../utils/passwordPolicy");
+const logger = require("../config/logger");
 
 const getMembers = async (req, res) => {
   try {
@@ -98,7 +99,7 @@ const createMemberAccount = async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({ message: "Email already registered" });
     }
-    console.error("Member account creation failed:", error.message);
+    logger.error("Member account creation failed", { error: error.message, stack: error.stack });
     return res.status(500).json({ message: "Unable to create the member account" });
   }
 };

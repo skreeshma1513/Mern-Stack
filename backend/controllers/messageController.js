@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Message = require("../models/Message");
 const User = require("../models/User");
+const logger = require("../config/logger");
 
 const WORKSPACE_ADMIN_CONTACT_ID = "workspace-admin";
 const normalizeRole = (role) => role === "admin" ? "manager" : role;
@@ -62,7 +63,7 @@ const getContacts = async (req, res) => {
       }))
     });
   } catch (error) {
-    console.error("Message contacts lookup failed:", error.message);
+    logger.error("Message contacts lookup failed", { error: error.message, stack: error.stack });
     return res.status(500).json({ message: "Unable to load message contacts" });
   }
 };
@@ -104,7 +105,7 @@ const getConversation = async (req, res) => {
 
     return res.json({ messages: visibleMessages });
   } catch (error) {
-    console.error("Message history lookup failed:", error.message);
+    logger.error("Message history lookup failed", { error: error.message, stack: error.stack });
     return res.status(500).json({ message: "Unable to load this conversation" });
   }
 };

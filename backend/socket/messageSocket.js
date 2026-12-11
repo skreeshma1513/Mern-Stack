@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const Message = require("../models/Message");
 const User = require("../models/User");
+const logger = require("../config/logger");
 const {
   getWorkspaceId,
   normalizeRole,
@@ -41,7 +42,7 @@ const configureMessageSocket = (io) => {
       };
       return next();
     } catch (error) {
-      console.error("Socket authentication failed:", error.message);
+      logger.error("Socket authentication failed", { error: error.message, stack: error.stack });
       return next(new Error("Unable to authenticate this connection"));
     }
   });
@@ -49,6 +50,7 @@ const configureMessageSocket = (io) => {
   io.on("connection", (socket) => {
     const sender = socket.data.user;
     let typingRecipientId = null;
+    logger.info("socket.connected", { userId: sender.id });
     socket.join(userRoom(sender.id));
     socket.join(workspaceRoom(sender.workspaceId));
 
@@ -103,7 +105,7 @@ const configureMessageSocket = (io) => {
           typingRecipientId = typing ? recipientId : null;
         }
       } catch (error) {
-        console.error("Typing state update failed:", error.message);
+        logger.error("Typing state update failed", { error: error.message, stack: error.stack });
       }
     });
 
@@ -168,12 +170,13 @@ const configureMessageSocket = (io) => {
         io.to(userRoom(recipient._id.toString())).emit("message:new", messageForViewer(recipientRole));
         return reply({ ok: true, message: messageForViewer(sender.role) });
       } catch (error) {
-        console.error("Realtime message delivery failed:", error.message);
+        logger.error("Realtime message delivery failed", { error: error.message, stack: error.stack });
         return reply({ ok: false, message: "Unable to send this message" });
       }
     });
 
     socket.on("disconnect", () => {
+      logger.info("socket.disconnected", { userId: sender.id });
       if (typingRecipientId) {
         io.to(userRoom(typingRecipientId)).emit("typing:update", {
           userId: sender.role === "member" ? WORKSPACE_ADMIN_CONTACT_ID : sender.id,

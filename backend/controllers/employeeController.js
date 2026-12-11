@@ -3,6 +3,7 @@ const Employee = require("../models/Employee");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const { isStrongPassword } = require("../utils/passwordPolicy");
+const logger = require("../config/logger");
 
 const getMyEmployeeProfile = async (req, res) => {
   try {
@@ -135,7 +136,10 @@ const addEmployee = async (req, res) => {
             workspaceId: req.user.workspaceId
           });
         } catch (rollbackError) {
-          console.error("Employee account rollback failed:", rollbackError.message);
+          logger.error("Employee account rollback failed", {
+            error: rollbackError.message,
+            stack: rollbackError.stack
+          });
         }
       }
       throw error;

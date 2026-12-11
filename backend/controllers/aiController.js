@@ -1,6 +1,7 @@
 const Employee = require("../models/Employee");
 const Task = require("../models/Task");
 const User = require("../models/User");
+const logger = require("../config/logger");
 
 const chat = async (req, res) => {
   const { message, history = [] } = req.body || {};
@@ -103,7 +104,7 @@ const chat = async (req, res) => {
     );
 
     if (!response.ok) {
-      console.error("Gemini chat request failed with status", response.status);
+      logger.error("Gemini chat request failed", { status: response.status });
       const errorMessage = response.status === 401 || response.status === 403
         ? "Gemini rejected the API key or permissions. Set a valid GEMINI_API_KEY in backend/.env and restart the backend."
         : response.status === 404
@@ -126,7 +127,7 @@ const chat = async (req, res) => {
 
     return res.json({ reply });
   } catch (error) {
-    console.error("Gemini chat failed:", error.message);
+    logger.error("Gemini chat failed", { error: error.message, stack: error.stack });
     return res.status(502).json({ message: "Unable to reach PulseWork AI right now" });
   }
 };

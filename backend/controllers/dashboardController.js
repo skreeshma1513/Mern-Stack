@@ -3,6 +3,7 @@ const Employee = require("../models/Employee");
 const Task = require("../models/Task");
 const Leave = require("../models/Leave");
 const Project = require("../models/Project");
+const logger = require("../config/logger");
 
 const getDashboardStats = async (req, res) => {
   try {
@@ -90,7 +91,7 @@ const getDashboardStats = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Dashboard stats error:", error);
+    logger.error("Dashboard stats failed", { error: error.message, stack: error.stack });
 
     res.status(500).json({
       message: "Unable to fetch dashboard statistics"
